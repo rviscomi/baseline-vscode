@@ -31,6 +31,9 @@ jobs:
   publish-vscode:
     needs: build
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write
     steps:
       - uses: actions/setup-node@v4
         with:
@@ -42,12 +45,10 @@ jobs:
           name: extension-vsix
 
       - name: Publish to VS Code Marketplace
-        env:
-          VSCE_PAT: ${{ secrets.VSCE_PAT }}
         run: |
           for i in 1 2 3; do
             echo "Attempt $i: Publishing to VS Code Marketplace..."
-            if npx @vscode/vsce publish --packagePath baseline-vscode.vsix --skip-duplicate; then
+            if npx @vscode/vsce publish --oidc --packagePath baseline-vscode.vsix --skip-duplicate; then
               echo "Successfully published to VS Code Marketplace."
               exit 0
             fi
